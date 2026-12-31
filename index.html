@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tô Màu Lá Cờ Quốc Gia - Thêu Chữ Thập</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Nunito & Inter for friendly, crisp Vietnamese typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Custom Fonts & Base Reset */
+        body {
+            font-family: 'Nunito', 'Inter', sans-serif;
+            background-color: #f2ebda;
+            color: #4a3b2c;
+            overscroll-behavior: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Warm Woven Linen / Aida Fabric Texture */
+        .aida-fabric {
+            background-color: #efe6d2;
+            background-image: 
+                radial-gradient(rgba(160, 138, 105, 0.22) 1.2px, transparent 1.2px),
+                linear-gradient(to right, rgba(255, 255, 255, 0.35) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.35) 1px, transparent 1px);
+            background-size: 16px 16px, 8px 8px, 8px 8px;
+        }
+
+        /* Dashed Red Border around the Flag Canvas */
+        .stitch-frame {
+            border: 3px dashed #c84b31;
+            box-shadow: inset 0 0 24px rgba(139, 107, 74, 0.12), 0 8px 24px rgba(92, 68, 43, 0.1);
+        }
+
+        /* Wooden Flagpole */
+        .wood-pole {
+            background: linear-gradient(90deg, #5c3a21 0%, #8b5a2b 35%, #a06b38 55%, #5c3a21 100%);
+            box-shadow: 2px 0 8px rgba(0, 0, 0, 0.25);
+            border-radius: 6px;
+            position: relative;
+        }
+        .wood-pole::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #ffd97d, #c68627 70%, #6e450c);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        /* Pixel / Cross-stitch Cell */
+        .stitch-cell {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+            -webkit-user-select: none;
+            background-color: rgba(255, 252, 245, 0.85);
+            border: 1px solid rgba(180, 160, 130, 0.45);
+            transition: transform 0.08s ease, background-color 0.15s ease;
+            overflow: hidden;
+        }
+
+        /* Subtle Highlight for Active Number Uncolored Cells */
+        .stitch-cell.highlight-active {
+            background-color: #fff3c4 !important;
+            border-color: #d97706 !important;
+            box-shadow: inset 0 0 0 1px rgba(217, 119, 6, 0.35);
+        }
+
+        .stitch-cell.highlight-active .cell-num {
+            color: #92400e;
+            font-weight: 900;
+            transform: scale(1.08);
+        }
+
+        /* Realistic Cross-Stitch "X" Embroidery Texture */
+        .stitch-cell.colored {
+            border: 1px solid rgba(0, 0, 0, 0.12);
+        }
+
+        .stitch-cell.colored::before,
+        .stitch-cell.colored::after {
+            content: '';
+            position: absolute;
+            width: 115%;
+            height: 36%;
+            border-radius: 999px;
+            top: 50%;
+            left: 50%;
+            pointer-events: none;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.28), inset 0 1px 1px rgba(255,255,255,0.4);
+        }
+
+        /* First diagonal thread (/) */
+        .stitch-cell.colored::before {
+            transform: translate(-50%, -50%) rotate(45deg);
+            background: linear-gradient(180deg, rgba(255,255,255,0.32) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,0.22) 100%);
+        }
+
+        /* Second diagonal thread (\) */
+        .stitch-cell.colored::after {
+            transform: translate(-50%, -50%) rotate(-45deg);
+            background: linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,0.28) 100%);
+        }
+
+        /* Hint Pulse Animation for "Tìm ô tiếp theo" */
+        @keyframes hintPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.8), inset 0 0 0 2px #dc2626;
+                z-index: 20;
+            }
+            50% {
+                transform: scale(1.18);
+                box-shadow: 0 0 0 8px rgba(220, 38, 38, 0), inset 0 0 0 2px #dc2626;
+                z-index: 20;
+            }
+        }
+        .hint-pulse {
+            animation: hintPulse 0.9s ease-in-out 3;
+            background-color: #fee2e2 !important;
+        }
+
+        /* Hide Numbers Mode */
+        .hide-numbers .cell-num {
+            opacity: 0;
+        }
+
+        /* Palette Swatch Stitch Texture */
+        .swatch-texture {
+            position: relative;
+            overflow: hidden;
+        }
+        .swatch-texture::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: 
+                repeating-linear-gradient(45deg, rgba(255,255,255,0.14) 0px, rgba(255,255,255,0.14) 3px, rgba(0,0,0,0.12) 3px, rgba(0,0,0,0.12) 6px),
+                repeating-linear-gradient(-45deg, rgba(255,255,255,0.1) 0px, rgba(255,255,255,0.1) 3px, rgba(0,0,0,0.1) 3px, rgba(0,0,0,0.1) 6px);
+            pointer-events: none;
+        }
+
+        /* Custom Scrollbar for Flag Selector */
+        .custom-scroll::-webkit-scrollbar {
+            height: 6px;
+            width: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: rgba(139, 107, 74, 0.1);
+            border-radius: 99px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(139, 107, 74, 0.35);
+            border-radius: 99px;
+        }
+
+        /* Confetti Celebration */
+        @keyframes confettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+        }
+        .confetti-piece {
+            position: fixed;
+            top: -10px;
+            width: 10px;
+            height: 16px;
+            z-index: 100;
+            pointer-events: none;
+            animation: confettiFall linear forwards;
+        }
+
+        /* Prevent touch scrolling while painting on canvas */
+        #flagGridContainer {
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col aida-fabric selection:bg-amber-200">
+
+    <!-- HEADER BAR -->
+    <header class="w-full bg-[#faf6ee]/95 backdrop-blur border-b border-[#dfd3be] shadow-sm px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 sticky top-0 z-30">
+        <div class="flex items-center gap-2.5">
+            <span class="text-2xl sm:text-3xl drop-shadow-sm" id="headerFlagEmoji">🇻🇳</span>
+            <div>
+                <h1 class="text-lg sm:text-xl font-black tracking-tight text-[#3d2e1e] leading-tight">
+                    TÔ MÀU LÁ CỜ QUỐC GIA
+                </h1>
+                <p class="text-[11px] sm:text-xs font-semibold text-[#8a7055]" id="currentFlagSubtitle">
+                    Đang tô: Việt Nam
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <div class="bg-[#efe6d2] border border-[#d6c7ae] rounded-xl px-3 py-1.5 flex items-center gap-2 shadow-inner">
+                <span class="text-base">🌍</span>
+                <select id="flagDropdown" class="bg-transparent text-xs sm:text-sm font-bold text-[#4a3b2c] focus:outline-none cursor-pointer pr-1">
+                    <!-- Populated by JS -->
+                </select>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT (2-column landscape layout optimized for Honor Pad) -->
+    <main class="flex-1 w-full max-w-[1600px] mx-auto p-2.5 sm:p-4 flex flex-col lg:flex-row gap-3 sm:gap-4 overflow-hidden">
+
+        <!-- LEFT / CENTER: CANVAS AREA -->
+        <section class="flex-1 min-h-[340px] lg:min-h-[calc(100vh-92px)] rounded-2xl stitch-frame aida-fabric relative flex flex-col overflow-hidden">
+            <!-- Scrollable / Zoomable Viewport -->
+            <div id="canvasViewport" class="flex-1 overflow-auto flex items-center justify-center p-4 sm:p-6 custom-scroll">
+                <div id="zoomWrapper" class="flex items-stretch transition-transform duration-150 origin-center" style="transform: scale(1);">
+                    <!-- Wooden Flagpole -->
+                    <div class="wood-pole w-3.5 sm:w-4 mr-1.5 my-1 flex-shrink-0"></div>
+                    <!-- 24x16 Cross-stitch Grid -->
+                    <div id="flagGridContainer" class="grid gap-0 shadow-lg bg-white/80 rounded-sm overflow-hidden border border-[#b59f80]" style="grid-template-columns: repeat(24, minmax(0, 1fr)); width: min(64vw, 680px); min-width: 320px;">
+                        <!-- Cells generated by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Floating Completion Banner inside Canvas -->
+            <div id="canvasCompleteBadge" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 bg-emerald-600 text-white px-5 py-2 rounded-full font-extrabold text-sm sm:text-base shadow-xl items-center gap-2 border-2 border-white animate-bounce">
+                <span>🎉</span>
+                <span id="completeText">Bé đã hoàn thành lá cờ!</span>
+            </div>
+        </section>
+
+        <!-- RIGHT PANEL: CONTROLS & COLOR PALETTE -->
+        <aside class="w-full lg:w-[340px] xl:w-[370px] flex-shrink-0 flex flex-col gap-3">
+            
+            <!-- Control Card -->
+            <div class="bg-[#faf6ee] border border-[#dfd3be] rounded-2xl p-3 sm:p-3.5 shadow-sm flex flex-col gap-3">
+                
+                <!-- Top Toolbar Icons -->
+                <div class="grid grid-cols-6 gap-1.5">
+                    <button id="btnReset" title="Tô lại lá cờ này" class="p-2.5 rounded-xl bg-[#f2ebda] hover:bg-[#e5d8bc] active:scale-95 text-[#4a3b2c] border border-[#d6c7ae] flex items-center justify-center transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                    </button>
+                    <button id="btnToggleNumbers" title="Ẩn/Hiện số" class="p-2.5 rounded-xl bg-[#f2ebda] hover:bg-[#e5d8bc] active:scale-95 text-[#4a3b2c] border border-[#d6c7ae] flex items-center justify-center transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16M8 4v16M16 4v16"/></svg>
+                    </button>
+                    <button id="btnZoomOut" title="Thu nhỏ" class="p-2.5 rounded-xl bg-[#f2ebda] hover:bg-[#e5d8bc] active:scale-95 text-[#4a3b2c] border border-[#d6c7ae] flex items-center justify-center transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM13 10H7"/></svg>
+                    </button>
+                    <button id="btnZoomIn" title="Phóng to" class="p-2.5 rounded-xl bg-[#f2ebda] hover:bg-[#e5d8bc] active:scale-95 text-[#4a3b2c] border border-[#d6c7ae] flex items-center justify-center transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/></svg>
+                    </button>
+                    <button id="btnFullscreen" title="Toàn màn hình" class="p-2.5 rounded-xl bg-[#f2ebda] hover:bg-[#e5d8bc] active:scale-95 text-[#4a3b2c] border border-[#d6c7ae] flex items-center justify-center transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+                    </button>
+                    <button id="btnSound" title="Bật/Tắt âm thanh" class="p-2.5 rounded-xl bg-[#f2ebda] hover:bg-[#e5d8bc] active:scale-95 text-[#4a3b2c] border border-[#d6c7ae] flex items-center justify-center transition">
+                        <svg id="iconSoundOn" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                        <svg id="iconSoundOff" class="w-5 h-5 hidden text-red-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>
+                    </button>
+                </div>
+
+                <!-- Prominent Find Next Cell Button -->
+                <button id="btnHint" class="w-full py-2.5 sm:py-3 rounded-xl bg-gradient-to-b from-[#dc2626] to-[#b91c1c] hover:from-[#ef4444] hover:to-[#dc2626] active:scale-[0.98] text-white font-extrabold text-sm sm:text-base shadow-md flex items-center justify-center gap-2 transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    <span>Tìm ô tiếp theo</span>
+                </button>
+
+                <!-- Progress Status & Bar -->
+                <div>
+                    <div class="flex items-center justify-between text-xs sm:text-sm font-bold mb-1.5">
+                        <span id="statusText" class="text-[#4a3b2c]">Đang tô số 1...</span>
+                        <span id="progressPercent" class="text-[#b91c1c] font-black">0%</span>
+                    </div>
+                    <div class="w-full h-3 bg-[#e6dac6] rounded-full overflow-hidden border border-[#d6c7ae]">
+                        <div id="progressBar" class="h-full bg-gradient-to-r from-[#dc2626] to-[#f59e0b] transition-all duration-300 rounded-full" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Color Palette Grid -->
+                <div id="paletteContainer" class="grid grid-cols-4 sm:grid-cols-4 gap-2 pt-1">
+                    <!-- Swatches generated by JS -->
+                </div>
+
+                <!-- Friendly Tip Text -->
+                <p class="text-[11px] sm:text-xs text-[#7c664e] font-medium leading-relaxed bg-[#f2ebda]/70 p-2 rounded-lg border border-[#e6dac6]">
+                    💡 Chạm hoặc kéo để tô màu. Bấm <b>'Tìm ô tiếp theo'</b> nếu bé cần gợi ý nhé!
+                </p>
+            </div>
+
+            <!-- Flag Selector (All 31 Flags) -->
+            <div class="bg-[#faf6ee] border border-[#dfd3be] rounded-2xl p-3 shadow-sm flex-1 flex flex-col min-h-[145px] max-h-[260px]">
+                <h2 class="text-xs sm:text-sm font-extrabold text-[#3d2e1e] mb-2 flex items-center justify-between">
+                    <span>Chọn lá cờ khác (31 quốc gia):</span>
+                </h2>
+                <div id="flagGallery" class="flex-1 overflow-y-auto custom-scroll grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-3 gap-1.5 pr-1">
+                    <!-- Mini flag cards generated by JS -->
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Custom Modal for Reset Confirmation (Never use alert/confirm!) -->
+    <div id="resetModal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
+        <div class="bg-[#faf6ee] border-2 border-[#d6c7ae] rounded-2xl p-5 max-w-xs w-full shadow-2xl text-center">
+            <div class="text-3xl mb-2">🔄</div>
+            <h3 class="text-lg font-black text-[#3d2e1e] mb-1">Tô lại từ đầu?</h3>
+            <p class="text-xs sm:text-sm text-[#6b5744] mb-4">Bé muốn xóa hết màu của lá cờ này để tô lại nhé?</p>
+            <div class="flex gap-2">
+                <button id="btnCancelReset" class="flex-1 py-2.5 rounded-xl bg-[#e6dac6] hover:bg-[#d8c7aa] font-bold text-[#4a3b2c] text-sm">Không</button>
+                <button id="btnConfirmReset" class="flex-1 py-2.5 rounded-xl bg-[#dc2626] hover:bg-[#b91c1c] font-bold text-white text-sm">Tô lại</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /* =====================================================================
+           1. CONFIGURATION & COLOR PALETTE
+           ===================================================================== */
+        const COLS = 24;
+        const ROWS = 16;
+
+        // Shared vibrant, child-friendly embroidery thread colors
+        const COLORS = {
+            R: { hex: '#d62828', name: 'Đỏ' },
+            Y: { hex: '#f4c430', name: 'Vàng' },
+            W: { hex: '#f8f5ee', name: 'Trắng' },
+            B: { hex: '#1d4ed8', name: 'Xanh dương' },
+            N: { hex: '#1e3a8a', name: 'Xanh đậm' },
+            S: { hex: '#38bdf8', name: 'Xanh trời' },
+            G: { hex: '#15803d', name: 'Xanh lá' },
+            K: { hex: '#1f2937', name: 'Đen' },
+            O: { hex: '#ea580c', name: 'Cam' },
+            T: { hex: '#92400e', name: 'Nâu' },
+            M: { hex: '#9f1239', name: 'Đỏ đô' }
+        };
+
+        /* =====================================================================
+           2. PROCEDURAL 24x16 FLAG GENERATORS (ALL 31 FLAGS)
+           ===================================================================== */
+        function createGrid(fillColor = 'W') {
+            return Array.from({ length: ROWS }, () => Array(COLS).fill(fillColor));
+        }
+        function fillRect(grid, x0, y0, w, h, color) {
+            for (let y = Math.max(0, y0); y < Math.min(ROWS, y0 + h); y++) {
+                for (let x = Math.max(0, x0); x < Math.min(COLS, x0 + w); x++) {
+                    grid[y][x] = color;
+                }
+            }
+        }
+        function fillCircle(grid, cx, cy, r, color) {
+            for (let y = 0; y < ROWS; y++) {
+                for (let x = 0; x < COLS; x++) {
+                    if ((x - cx) ** 2 + (y - cy) ** 2 <= r * r) {
+                        grid[y][x] = color;
+                    }
+                }
+            }
+        }
+        function drawStar(grid, cx, cy, color) {
+            // Crisp 5-point pixel star
+            const pts = [
+                [0, -4],
+                [-1, -2], [0, -2], [1, -2],
+                [-4, -1], [-3, -1], [-2, -1], [-1, -1], [0, -1], [1, -1], [2, -1], [3, -1], [4, -1],
+                [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0],
+                [-2, 1], [-1, 1], [0, 1], [1, 1], [2, 1],
+                [-3, 2], [-2, 2], [2, 2], [3, 2],
+                [-3, 3], [3, 3]
+            ];
+            pts.forEach(([dx, dy]) => {
+                const x = cx + dx, y = cy + dy;
+                if (x >= 0 && x < COLS && y >= 0 && y < ROWS) grid[y][x] = color;
+            });
+        }
+        function drawUnionJackCorner(grid, w = 10, h = 8) {
+            fillRect(grid, 0, 0, w, h, 'N');
+            for (let i = 0; i < w; i++) {
+                const y = Math.floor((i * h) / w);
+                if (y < h) { grid[y][i] = 'W'; grid[h - 1 - y][i] = 'W'; }
+            }
+            fillRect(grid, 0, 3, w, 2, 'W');
+            fillRect(grid, 4, 0, 2, h, 'W');
+            fillRect(grid, 0, 3, w, 1, 'R');
+            fillRect(grid, 4, 0, 1, h, 'R');
+        }
+
+        const FLAGS = [
+            {
+                id: 'vn', name: 'Việt Nam', emoji: '🇻🇳',
+                build: () => {
+                    const g = createGrid('R');
+                    drawStar(g, 11, 7, 'Y');
+                    return g;
+                }
+            },
+            {
+                id: 'us', name: 'Mỹ', emoji: '🇺🇸',
+                build: () => {
+                    const g = createGrid('W');
+                    for (let y = 0; y < ROWS; y++) if (y % 2 === 0) fillRect(g, 0, y, COLS, 1, 'R');
+                    fillRect(g, 0, 0, 10, 8, 'N');
+                    for (let y = 1; y < 8; y += 2) {
+                        for (let x = 1; x < 10; x += 2) g[y][x] = 'W';
+                    }
+                    return g;
+                }
+            },
+            {
+                id: 'jp', name: 'Nhật Bản', emoji: '🇯🇵',
+                build: () => {
+                    const g = createGrid('W');
+                    fillCircle(g, 11.5, 7.5, 4.2, 'R');
+                    return g;
+                }
+            },
+            {
+                id: 'kr', name: 'Hàn Quốc', emoji: '🇰🇷',
+                build: () => {
+                    const g = createGrid('W');
+                    fillCircle(g, 11.5, 7.5, 3.6, 'B');
+                    for (let y = 0; y <= 7; y++) {
+                        for (let x = 0; x < COLS; x++) {
+                            if ((x - 11.5) ** 2 + (y - 7.5) ** 2 <= 3.6 * 3.6) g[y][x] = 'R';
+                        }
+                    }
+                    // Corner trigrams
+                    fillRect(g, 3, 2, 3, 2, 'K');
+                    fillRect(g, 18, 2, 3, 2, 'K');
+                    fillRect(g, 3, 12, 3, 2, 'K');
+                    fillRect(g, 18, 12, 3, 2, 'K');
+                    return g;
+                }
+            },
+            {
+                id: 'sg', name: 'Singapore', emoji: '🇸🇬',
+                build: () => {
+                    const g = createGrid('W');
+                    fillRect(g, 0, 0, COLS, 8, 'R');
+                    fillCircle(g, 5, 4, 2.5, 'W');
+                    fillCircle(g, 6.2, 4, 2.1, 'R');
+                    g[2][8] = 'W'; g[4][9] = 'W'; g[6][8] = 'W'; g[4][7] = 'W';
+                    return g;
+                }
+            },
+            {
+                id: 'cn', name: 'Trung Quốc', emoji: '🇨🇳',
+                build: () => {
+                    const g = createGrid('R');
+                    fillRect(g, 3, 2, 3, 3, 'Y');
+                    g[1][7] = 'Y'; g[3][8] = 'Y'; g[5][8] = 'Y'; g[7][7] = 'Y';
+                    return g;
+                }
+            },
+            {
+                id: 'in', name: 'Ấn Độ', emoji: '🇮🇳',
+                build: () => {
+                    const g = createGrid('W');
+                    fillRect(g, 0, 0, COLS, 5, 'O');
+                    fillRect(g, 0, 11, COLS, 5, 'G');
+                    fillCircle(g, 11.5, 7.5, 2.1, 'N');
+                    fillCircle(g, 11.5, 7.5, 1.1, 'W');
+                    g[7][11] = 'N'; g[8][12] = 'N';
+                    return g;
+                }
+            },
+            {
+                id: 'th', name: 'Thái Lan', emoji: '🇹🇭',
+                build: () => {
+                    const g = createGrid('N');
+                    fillRect(g, 0, 0, COLS, 3, 'R');
+                    fillRect(g, 0, 3, COLS, 2, 'W');
+                    fillRect(g, 0, 11, COLS, 2, 'W');
+                    fillRect(g, 0, 13, COLS, 3, 'R');
+                    return g;
+                }
+            },
+            {
+                id: 'id', name: 'Indonesia', emoji: '🇮🇩',
+                build: () => {
+                    const g = createGrid('W');
+                    fillRect(g, 0, 0, COLS, 8, 'R');
+                    return g;
+                }
+            },
+            {
+                id: 'ae', name: 'UAE', emoji: '🇦🇪',
+                build: () => {
+                    const g = createGrid('W');
+                    fillRect(g, 0, 0, COLS, 5, 'G');
+                    fillRect(g, 0, 11, COLS, 5, 'K');
+                    fillRect(g, 0, 0, 6, ROWS, 'R');
+                    return g;
+                }
+            },
+            {
+                id: 'sa', name: 'Ả Rập Xê Út', emoji: '🇸🇦',
+                build: () => {
+                    const g = createGrid('G');
+                    fillRect(g, 5, 5, 14, 2, 'W');
+                    fillRect(g, 7, 4, 2, 1, 'W');
+                    fillRect(g, 13, 4, 3, 1, 'W');
+                    fillRect(g, 6, 10, 12, 1, 'W');
+                    fillRect(g, 6, 9, 2, 2, 'W');
+                    return g;
+                }
+            },
+            {
+                id: 'gb', name: 'Anh', emoji: '🇬🇧',
+                build: () => {
+                    const g = createGrid('N');
+                    for (let x = 0; x < COLS; x++) {
+                        const y = Math.floor((x * ROWS) / COLS);
+                        fillRect(g, x, y - 1, 2, 3, 'W');
+                        fillRect(g, x, ROWS - 1 - y - 1, 2, 3, 'W');
+                    }
+                    fillRect(g, 0, 6, COLS, 4, 'W');
+                    fillRect(g, 10, 0, 4, ROWS, 'W');
+                    fillRect(g, 0, 7, COLS, 2, 'R');
+                    fillRect(g, 11, 0, 2, ROWS, 'R');
+                    return g;
+                }
+            },
+            {
+                id: 'fr', name: 'Pháp', emoji: '🇫🇷',
+                build: () => {
+                    const g = createGrid('W');
+                    fillRect(g, 0, 0, 8, ROWS, 'B');
+                    fillRect(g, 16, 0, 8, ROWS, 'R');
+                    return g;
+                }
+            },
+            {
+                id: 'de', name: 'Đức', emoji: '🇩🇪',
+                build: () => {
+                    const g = createGrid('R');
+                    fillRect(g, 0, 0, COLS, 5, 'K');
+                    fillRect(g, 0, 11, COLS, 5, 'Y');
+                    return g;
+                }
+            },
+            {
+                id: 'it', name: 'Ý', emoji: '🇮🇹',
+                build: () => {
+                    const g = createGrid('W');
+                    fillRect(g, 0, 0, 8, ROWS, 'G');
+                    fillRect(g, 16, 0, 8, ROWS, 'R');
+                    return g;
+                }
+            },
+            {
+                id: 'es', name: 'Tây Ban Nha', emoji: '🇪🇸',
+                build: () => {
+                    const g = createGrid('Y');
+                    fillRect(g, 0, 0, COLS, 4, 'R');
+                    fillRect(g, 0, 12, COLS, 4, 'R');
+                    fillRect(g, 6, 6, 3, 4, 'R');
+                    fillRect(g, 7, 7, 1, 2, 'T');
+                    return g;
+                }
+            },
+            {
+                id: 'ch', name: 'Thụy Sĩ', emoji: '🇨🇭',
+                build: () => {
+                    const g = createGrid('R');
+                    fillRect(g, 10, 3, 4, 10, 'W');
+                    fillRect(g, 7, 6, 10, 4, 'W');
+                    return g;
+                }
+            },
+            {
+                id: 'nl', name: 'Hà Lan', emoji: '🇳🇱',
+                build: () => {
+                    const g = createGrid('W');
+                    fillRect(g, 0, 0, COLS, 5, 'R');
+                    fillRect(g, 0, 11, COLS, 5, 'B');
+                    return g;
+                }
+            },
+            {
+                id: 'se', name: 'Thụy Điển', emoji: '🇸🇪',
+                build: () => {
+                    const g = createGrid('B');
+                    fillRect(g, 7, 0, 3, ROWS, 'Y');
+                    fillRect(g, 0, 6, COLS, 3, 'Y');
+                    return g;
+                }
+            },
+            {
+                id: 'no', name: 'Na Uy', emoji: '🇳🇴',
+                build: () => {
+                    const g = createGrid('R');
+                    fillRect(g, 6, 0, 4, ROWS, 'W');
+                    fillRect(g, 0, 6, COLS, 4, 'W');
+                    fillRect(g, 7, 0, 2, ROWS, 'N');
+                    fillRect(g, 0, 7, COLS, 2, 'N');
+                    return g;
+                }
+            },
+            {
+                id: 'dk', name: 'Đan Mạch', emoji: '🇩🇰',
+                build: () => {
+                    const g = createGrid('R');
+                    fillRect(g, 7, 0, 3, ROWS, 'W');
+                    fillRect(g, 0, 6, COLS, 3, 'W');
+                    return g;
+                }
+            },
+            {
+                id: 'be', name: 'Bỉ', emoji: '🇧🇪',
+                build: () => {
+                    const g = createGrid('Y');
+                    fillRect(g, 0, 0, 8, ROWS, 'K');
+                    fillRect(g, 16, 0, 8, ROWS, 'R');
+                    return g;
+                }
+            },
+            {
+                id: 'at', name: 'Áo', emoji: '🇦🇹',
+                build: () => {
+                    const g = createGrid('W');
+                    fillRect(g, 0, 0, COLS, 5, 'R');
+                    fillRect(g, 0, 11, COLS, 5, 'R');
+                    return g;
+                }
+            },
+            {
+                id: 'fi', name: 'Phần Lan', emoji: '🇫🇮',
+                build: () => {
+                    const g = createGrid('W');
+                    fillRect(g, 7, 0, 3, ROWS, 'N');
+                    fillRect(g, 0, 6, COLS, 3, 'N');
+                    return g;
+                }
+            },
+            {
+                id: 'ie', name: 'Ireland', emoji: '🇮🇪',
+                build: () => {
+                    const g = createGrid('W');
+                    fillRect(g, 0, 0, 8, ROWS, 'G');
+                    fillRect(g, 16, 0, 8, ROWS, 'O');
+                    return g;
+                }
+            },
+            {
+                id: 'ca', name: 'Canada', emoji: '🇨🇦',
+                build: () => {
+                    const g = createGrid('W');
+                    fillRect(g, 0, 0, 6, ROWS, 'R');
+                    fillRect(g, 18, 0, 6, ROWS, 'R');
+                    // Simple red maple leaf
+                    fillRect(g, 11, 3, 2, 10, 'R');
+                    fillRect(g, 9, 5, 6, 4, 'R');
+                    fillRect(g, 8, 6, 8, 2, 'R');
+                    g[4][10] = 'R'; g[4][13] = 'R';
+                    return g;
+                }
+            },
+            {
+                id: 'br', name: 'Brazil', emoji: '🇧🇷',
+                build: () => {
+                    const g = createGrid('G');
+                    // Yellow diamond
+                    for (let y = 2; y <= 13; y++) {
+                        const dist = Math.abs(y - 7.5);
+                        const halfW = Math.floor((6.5 - dist) * 1.45);
+                        fillRect(g, 12 - halfW, y, halfW * 2, 1, 'Y');
+                    }
+                    fillCircle(g, 11.5, 7.5, 3, 'N');
+                    fillRect(g, 9, 7, 6, 1, 'W');
+                    return g;
+                }
+            },
+            {
+                id: 'mx', name: 'Mexico', emoji: '🇲🇽',
+                build: () => {
+                    const g = createGrid('W');
+                    fillRect(g, 0, 0, 8, ROWS, 'G');
+                    fillRect(g, 16, 0, 8, ROWS, 'R');
+                    fillCircle(g, 11.5, 7.5, 2, 'T');
+                    g[8][11] = 'G'; g[8][12] = 'G';
+                    return g;
+                }
+            },
+            {
+                id: 'ar', name: 'Argentina', emoji: '🇦🇷',
+                build: () => {
+                    const g = createGrid('W');
+                    fillRect(g, 0, 0, COLS, 5, 'S');
+                    fillRect(g, 0, 11, COLS, 5, 'S');
+                    fillCircle(g, 11.5, 7.5, 1.8, 'Y');
+                    return g;
+                }
+            },
+            {
+                id: 'au', name: 'Úc', emoji: '🇦🇺',
+                build: () => {
+                    const g = createGrid('N');
+                    drawUnionJackCorner(g, 11, 8);
+                    fillRect(g, 4, 11, 2, 2, 'W');
+                    g[3][17] = 'W'; g[7][15] = 'W'; g[7][20] = 'W'; g[11][18] = 'W'; g[13][16] = 'W';
+                    return g;
+                }
+            },
+            {
+                id: 'nz', name: 'New Zealand', emoji: '🇳🇿',
+                build: () => {
+                    const g = createGrid('N');
+                    drawUnionJackCorner(g, 11, 8);
+                    g[3][17] = 'R'; g[7][15] = 'R'; g[7][20] = 'R'; g[11][17] = 'R';
+                    g[3][18] = 'W'; g[7][16] = 'W'; g[7][21] = 'W'; g[11][18] = 'W';
+                    return g;
+                }
+            }
+        ];
+
+        /* =====================================================================
+           3. WEB AUDIO API SOUND EFFECTS (NO EXTERNAL FILES)
+           ===================================================================== */
+        let audioCtx = null;
+        let soundEnabled = true;
+
+        function ensureAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function playPopSound() {
+            if (!soundEnabled) return;
+            try {
+                ensureAudio();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.06);
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.08);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.09);
+            } catch (e) {}
+        }
+
+        function playColorDoneChime() {
+            if (!soundEnabled) return;
+            try {
+                ensureAudio();
+                const notes = [523.25, 659.25, 783.99];
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.value = freq;
+                    const t = audioCtx.currentTime + idx * 0.09;
+                    gain.gain.setValueAtTime(0.12, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.26);
+                });
+            } catch (e) {}
+        }
+
+        function playVictoryFanfare() {
+            if (!soundEnabled) return;
+            try {
+                ensureAudio();
+                const notes = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+                const times = [0, 0.1, 0.2, 0.32, 0.48, 0.6];
+                notes.forEach((freq, idx) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.value = freq;
+                    const t = audioCtx.currentTime + times[idx];
+                    gain.gain.setValueAtTime(0.15, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.36);
+                });
+            } catch (e) {}
+        }
+
+        function launchConfetti() {
+            const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6'];
+            for (let i = 0; i < 65; i++) {
+                const el = document.createElement('div');
+                el.className = 'confetti-piece';
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                el.style.animationDuration = (2 + Math.random() * 2.2) + 's';
+                el.style.animationDelay = (Math.random() * 0.4) + 's';
+                el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+                document.body.appendChild(el);
+                setTimeout(() => el.remove(), 4500);
+            }
+        }
+
+        /* =====================================================================
+           4. APPLICATION STATE & STORAGE
+           ===================================================================== */
+        let currentFlagIdx = 0;
+        let currentGrid = [];
+        let colorMap = [];       // [{ num: 1, key: 'R', hex: '#...', name: 'Đỏ', total: 0, done: 0 }]
+        let coloredState = {};   // { "r_c": true }
+        let activeColorNum = 1;
+        let zoomLevel = 1;
+        let isPainting = false;
+        let hideNumbers = false;
+
+        const STORAGE_PREFIX = 'flag_cross_stitch_v1_';
+
+        function saveProgress(flagId) {
+            try {
+                localStorage.setItem(STORAGE_PREFIX + flagId, JSON.stringify(coloredState));
+            } catch (e) {}
+        }
+
+        function loadProgress(flagId) {
+            try {
+                const raw = localStorage.getItem(STORAGE_PREFIX + flagId);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        /* =====================================================================
+           5. RENDERING & INTERACTION LOGIC
+           ===================================================================== */
+        const gridEl = document.getElementById('flagGridContainer');
+        const paletteEl = document.getElementById('paletteContainer');
+        const zoomWrapper = document.getElementById('zoomWrapper');
+
+        function loadFlag(index) {
+            currentFlagIdx = index;
+            const flag = FLAGS[index];
+            currentGrid = flag.build();
+            coloredState = loadProgress(flag.id);
+
+            // Header updates
+            document.getElementById('headerFlagEmoji').textContent = flag.emoji;
+            document.getElementById('currentFlagSubtitle').textContent = `Đang tô: ${flag.name}`;
+            document.getElementById('flagDropdown').value = index;
+
+            // Build color mapping (1, 2, 3...)
+            const counts = {};
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const k = currentGrid[r][c];
+                    counts[k] = (counts[k] || 0) + 1;
+                }
+            }
+            colorMap = Object.keys(counts).map((key, idx) => ({
+                num: idx + 1,
+                key,
+                hex: COLORS[key].hex,
+                name: COLORS[key].name,
+                total: counts[key],
+                done: 0
+            }));
+
+            // Compute already colored count
+            recalcCounts();
+
+            // Pick first incomplete color number
+            const firstIncomplete = colorMap.find(item => item.done < item.total);
+            activeColorNum = firstIncomplete ? firstIncomplete.num : 1;
+
+            // Reset zoom nicely
+            zoomLevel = 1;
+            zoomWrapper.style.transform = `scale(${zoomLevel})`;
+
+            renderGrid();
+            renderPalette();
+            updateProgressUI();
+            highlightGalleryActive();
+        }
+
+        function recalcCounts() {
+            const keyToItem = {};
+            colorMap.forEach(item => { item.done = 0; keyToItem[item.key] = item; });
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    if (coloredState[`${r}_${c}`]) {
+                        const k = currentGrid[r][c];
+                        if (keyToItem[k]) keyToItem[k].done++;
+                    }
+                }
+            }
+        }
+
+        function getNumForKey(key) {
+            const found = colorMap.find(m => m.key === key);
+            return found ? found.num : 1;
+        }
+
+        function renderGrid() {
+            gridEl.innerHTML = '';
+            const frag = document.createDocumentFragment();
+
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const key = currentGrid[r][c];
+                    const num = getNumForKey(key);
+                    const id = `${r}_${c}`;
+                    const isColored = !!coloredState[id];
+
+                    const cell = document.createElement('div');
+                    cell.className = 'stitch-cell cursor-pointer';
+                    cell.dataset.r = r;
+                    cell.dataset.c = c;
+                    cell.dataset.num = num;
+                    cell.id = `cell_${r}_${c}`;
+
+                    const span = document.createElement('span');
+                    span.className = 'cell-num text-[10px] sm:text-xs font-bold text-[#6e5a44] leading-none pointer-events-none transition-transform';
+                    span.textContent = num;
+                    cell.appendChild(span);
+
+                    if (isColored) {
+                        cell.classList.add('colored');
+                        cell.style.backgroundColor = COLORS[key].hex;
+                        span.style.display = 'none';
+                    } else if (num === activeColorNum) {
+                        cell.classList.add('highlight-active');
+                    }
+
+                    frag.appendChild(cell);
+                }
+            }
+            gridEl.appendChild(frag);
+        }
+
+        function renderPalette() {
+            paletteEl.innerHTML = '';
+            colorMap.forEach(item => {
+                const remaining = item.total - item.done;
+                const isDone = remaining === 0;
+                const isActive = item.num === activeColorNum;
+
+                const btn = document.createElement('button');
+                btn.className = `swatch-texture rounded-xl p-1.5 sm:p-2 flex flex-col items-center justify-center border-2 transition active:scale-95 cursor-pointer relative shadow-sm ${
+                    isActive ? 'border-[#2c1e12] ring-2 ring-amber-400 scale-[1.03] z-10' : 'border-black/15 opacity-95 hover:opacity-100'
+                }`;
+                btn.style.backgroundColor = item.hex;
+                btn.onclick = () => {
+                    activeColorNum = item.num;
+                    updateActiveHighlights();
+                    renderPalette();
+                    updateProgressUI();
+                };
+
+                const numBadge = document.createElement('div');
+                numBadge.className = `relative z-10 w-7 h-7 rounded-lg flex items-center justify-center font-black text-sm shadow-sm ${
+                    item.key === 'W' || item.key === 'Y' ? 'bg-black/80 text-white' : 'bg-white/90 text-[#2c1e12]'
+                }`;
+                numBadge.textContent = isDone ? '✓' : item.num;
+                if (isDone) numBadge.classList.add('text-emerald-600');
+
+                const countLabel = document.createElement('div');
+                countLabel.className = 'relative z-10 mt-1 px-1.5 py-0.5 rounded bg-white/90 text-[10px] font-extrabold text-[#3d2e1e] shadow-sm leading-none';
+                countLabel.textContent = isDone ? 'Xong' : remaining;
+
+                btn.appendChild(numBadge);
+                btn.appendChild(countLabel);
+                paletteEl.appendChild(btn);
+            });
+        }
+
+        function updateActiveHighlights() {
+            const cells = gridEl.children;
+            for (let i = 0; i < cells.length; i++) {
+                const cell = cells[i];
+                if (!cell.classList.contains('colored')) {
+                    if (Number(cell.dataset.num) === activeColorNum) {
+                        cell.classList.add('highlight-active');
+                    } else {
+                        cell.classList.remove('highlight-active');
+                    }
+                }
+            }
+        }
+
+        function updateProgressUI() {
+            const totalCells = COLS * ROWS;
+            const coloredCells = Object.keys(coloredState).length;
+            const pct = Math.round((coloredCells / totalCells) * 100);
+
+            document.getElementById('progressPercent').textContent = `${pct}%`;
+            document.getElementById('progressBar').style.width = `${pct}%`;
+
+            const badge = document.getElementById('canvasCompleteBadge');
+            const statusText = document.getElementById('statusText');
+
+            if (coloredCells === totalCells) {
+                statusText.textContent = 'Tuyệt vời! Bé đã tô xong!';
+                badge.classList.remove('hidden');
+                badge.classList.add('flex');
+                document.getElementById('completeText').textContent = `Hoàn thành lá cờ ${FLAGS[currentFlagIdx].name}!`;
+            } else {
+                badge.classList.add('hidden');
+                badge.classList.remove('flex');
+                const activeItem = colorMap.find(m => m.num === activeColorNum);
+                if (activeItem && activeItem.done === activeItem.total) {
+                    const next = colorMap.find(m => m.done < m.total);
+                    statusText.textContent = next ? `Đã xong số ${activeItem.num}. Tiếp theo là số ${next.num}!` : 'Đã xong!';
+                } else {
+                    statusText.textContent = `Đang tô số ${activeColorNum} (${activeItem ? activeItem.name : ''})`;
+                }
+            }
+        }
+
+        function paintCell(cell) {
+            if (!cell || !cell.classList.contains('stitch-cell')) return;
+            if (cell.classList.contains('colored')) return;
+
+            const cellNum = Number(cell.dataset.num);
+            if (cellNum !== activeColorNum) return;
+
+            const r = Number(cell.dataset.r);
+            const c = Number(cell.dataset.c);
+            const key = currentGrid[r][c];
+            const id = `${r}_${c}`;
+
+            coloredState[id] = true;
+            cell.classList.remove('highlight-active', 'hint-pulse');
+            cell.classList.add('colored');
+            cell.style.backgroundColor = COLORS[key].hex;
+            const span = cell.querySelector('.cell-num');
+            if (span) span.style.display = 'none';
+
+            playPopSound();
+            saveProgress(FLAGS[currentFlagIdx].id);
+
+            // Check if this color just finished
+            const item = colorMap.find(m => m.num === activeColorNum);
+            item.done++;
+
+            const totalCells = COLS * ROWS;
+            const doneTotal = Object.keys(coloredState).length;
+
+            if (doneTotal === totalCells) {
+                playVictoryFanfare();
+                launchConfetti();
+            } else if (item.done >= item.total) {
+                playColorDoneChime();
+                // Auto switch to next incomplete color
+                const next = colorMap.find(m => m.done < m.total);
+                if (next) {
+                    activeColorNum = next.num;
+                    updateActiveHighlights();
+                }
+            }
+
+            renderPalette();
+            updateProgressUI();
+        }
+
+        /* Pointer Events for Smooth Tap & Drag Painting on Honor Pad */
+        gridEl.addEventListener('pointerdown', (e) => {
+            isPainting = true;
+            paintCell(e.target.closest('.stitch-cell'));
+        });
+        gridEl.addEventListener('pointermove', (e) => {
+            if (!isPainting) return;
+            const el = document.elementFromPoint(e.clientX, e.clientY);
+            if (el) paintCell(el.closest('.stitch-cell'));
+        });
+        window.addEventListener('pointerup', () => { isPainting = false; });
+        window.addEventListener('pointercancel', () => { isPainting = false; });
+
+        /* =====================================================================
+           6. FLAG GALLERY & DROPDOWN (ALL 31 FLAGS)
+           ===================================================================== */
+        function populateFlagSelectors() {
+            const dropdown = document.getElementById('flagDropdown');
+            const gallery = document.getElementById('flagGallery');
+            dropdown.innerHTML = '';
+            gallery.innerHTML = '';
+
+            FLAGS.forEach((flag, idx) => {
+                // Dropdown option
+                const opt = document.createElement('option');
+                opt.value = idx;
+                opt.textContent = `${flag.emoji} ${idx + 1}. ${flag.name}`;
+                dropdown.appendChild(opt);
+
+                // Gallery card
+                const card = document.createElement('button');
+                card.id = `gallery_flag_${idx}`;
+                card.className = 'flex flex-col items-center justify-center p-1.5 rounded-xl bg-[#f2ebda] hover:bg-[#e8dcc2] border border-[#d6c7ae] transition active:scale-95 cursor-pointer';
+                card.innerHTML = `
+                    <span class="text-2xl leading-none drop-shadow-sm">${flag.emoji}</span>
+                    <span class="text-[10px] font-bold text-[#3d2e1e] mt-1 truncate w-full text-center">${flag.name}</span>
+                `;
+                card.onclick = () => loadFlag(idx);
+                gallery.appendChild(card);
+            });
+
+            dropdown.addEventListener('change', (e) => loadFlag(Number(e.target.value)));
+        }
+
+        function highlightGalleryActive() {
+            FLAGS.forEach((_, idx) => {
+                const card = document.getElementById(`gallery_flag_${idx}`);
+                if (!card) return;
+                if (idx === currentFlagIdx) {
+                    card.classList.add('ring-2', 'ring-[#b91c1c]', 'bg-[#fde68a]/40');
+                    card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                } else {
+                    card.classList.remove('ring-2', 'ring-[#b91c1c]', 'bg-[#fde68a]/40');
+                }
+            });
+        }
+
+        /* =====================================================================
+           7. TOOLBAR BUTTONS
+           ===================================================================== */
+        document.getElementById('btnHint').addEventListener('click', () => {
+            const target = Array.from(gridEl.children).find(
+                cell => !cell.classList.contains('colored') && Number(cell.dataset.num) === activeColorNum
+            );
+            if (target) {
+                target.classList.remove('hint-pulse');
+                void target.offsetWidth; // trigger reflow
+                target.classList.add('hint-pulse');
+                target.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+                playPopSound();
+            }
+        });
+
+        document.getElementById('btnZoomIn').addEventListener('click', () => {
+            zoomLevel = Math.min(2.2, zoomLevel + 0.25);
+            zoomWrapper.style.transform = `scale(${zoomLevel})`;
+        });
+
+        document.getElementById('btnZoomOut').addEventListener('click', () => {
+            zoomLevel = Math.max(0.75, zoomLevel - 0.25);
+            zoomWrapper.style.transform = `scale(${zoomLevel})`;
+        });
+
+        document.getElementById('btnToggleNumbers').addEventListener('click', () => {
+            hideNumbers = !hideNumbers;
+            gridEl.classList.toggle('hide-numbers', hideNumbers);
+        });
+
+        document.getElementById('btnFullscreen').addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        });
+
+        document.getElementById('btnSound').addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            document.getElementById('iconSoundOn').classList.toggle('hidden', !soundEnabled);
+            document.getElementById('iconSoundOff').classList.toggle('hidden', soundEnabled);
+        });
+
+        // Reset modal handlers
+        const resetModal = document.getElementById('resetModal');
+        document.getElementById('btnReset').addEventListener('click', () => resetModal.classList.remove('hidden'));
+        document.getElementById('btnCancelReset').addEventListener('click', () => resetModal.classList.add('hidden'));
+        document.getElementById('btnConfirmReset').addEventListener('click', () => {
+            coloredState = {};
+            saveProgress(FLAGS[currentFlagIdx].id);
+            resetModal.classList.add('hidden');
+            loadFlag(currentFlagIdx);
+        });
+
+        /* =====================================================================
+           8. INITIALIZE APP
+           ===================================================================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            populateFlagSelectors();
+            loadFlag(0); // Start with Việt Nam!
+        });
+    </script>
+</body>
+</html>
